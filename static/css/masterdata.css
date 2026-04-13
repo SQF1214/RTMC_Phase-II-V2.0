@@ -1,0 +1,15 @@
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .bg-goodyear-blue { background-color: #004EA8; }
+        .bg-goodyear-gradient { background: linear-gradient(135deg, #004EA8 0%, #003875 100%); }
+        .text-goodyear-blue { color: #004EA8; }
+        .border-goodyear-blue { border-color: #004EA8; }
+        .tree-node { cursor: pointer; }
+        .tree-node:hover { background-color: #f1f5f9; }
+        .tree-node.selected { background-color: #e0f2fe; border-left: 3px solid #004EA8; }
+        .level-1 { padding-left: 1rem; }
+        .level-2 { padding-left: 2.5rem; }
+        .level-3 { padding-left: 4rem; }
+        .level-4 { padding-left: 5.5rem; }
+        .expand-icon { transition: transform 0.2s; }
+        .expand-icon.expanded { transform: rotate(90deg); }

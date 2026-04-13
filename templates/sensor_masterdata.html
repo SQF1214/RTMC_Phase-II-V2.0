@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goodyear RTMC - 传感器主数据</title>
+    <link rel="icon" href="{{ url_for('static', filename='goodyear small logo.png') }}" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-item-active { background-color: #f8fafc; border-left: 4px solid #004EA8; }
+        .bg-goodyear-blue { background-color: #004EA8; }
+        .bg-goodyear-gradient { background: linear-gradient(135deg, #004EA8 0%, #003875 100%); }
+        .text-goodyear-blue { color: #004EA8; }
+        .border-goodyear-blue { border-color: #004EA8; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+    <div id="app" class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 border-r border-slate-200 bg-white flex flex-col flex-shrink-0 transition-all duration-300 overflow-hidden">
+            <div class="h-16 border-b border-slate-200 bg-[#141D42] flex items-center">
+                <img src="{{ url_for('static', filename='goodyearlogo.png') }}" alt="Goodyear Logo" class="w-full h-full object-contain px-3">
+            </div>
+            <nav class="flex-1 overflow-y-auto py-4">
+                <div class="px-6 mb-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">主要菜单</div>
+                <ul class="space-y-1">
+                    <li>
+                        <button id="machineStatusMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-goodyear-blue bg-slate-50 border-l-4 border-goodyear-blue transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                                    <line x1="2" y1="7" x2="22" y2="7"></line>
+                                </svg>
+                                <span class="font-medium">实时机器状态</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform rotate-90">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="machineStatusSubMenu" class="mt-1 space-y-1">
+                            <li>
+                                <a href="{{ url_for('machine_monitoring.machine_monitoring') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">机器状态监控</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('sensor.sensor_masterdata') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-goodyear-blue bg-slate-50 border-l-4 border-goodyear-blue transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">传感器主数据</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('sensor.sensor_data_view') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">传感器数据查看</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <button id="reMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <path d="M3 3v18h18"></path>
+                                    <path d="M19 9H5"></path>
+                                    <path d="M16 14H5"></path>
+                                    <path d="M12 19H5"></path>
+                                </svg>
+                                <span class="font-medium">RE支柱数据看板</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="reSubMenu" class="mt-1 space-y-1 hidden">
+                        </ul>
+                    </li>
+                    <li>
+                        <button id="redcardMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <path d="M7 4h10"></path>
+                                    <path d="M7 8h10"></path>
+                                    <path d="M7 12h10"></path>
+                                    <path d="M7 16h10"></path>
+                                    <path d="M7 20h10"></path>
+                                </svg>
+                                <span class="font-medium">红卡流程</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="redcardSubMenu" class="mt-1 space-y-1 hidden">
+                            <li>
+                                <a href="{{ url_for('redcard.redcard') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">当前红卡</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('redcard.redcard_history') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">历史红卡</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('redcard.redcard_masterdata') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">红卡流程主数据</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <button id="whywhyMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                    <path d="M12 17h.01"></path>
+                                </svg>
+                                <span class="font-medium">Why-why分析流程</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="whywhySubMenu" class="mt-1 space-y-1 hidden">
+                        </ul>
+                    </li>
+                    <li>
+                        <button id="masterdataMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                                </svg>
+                                <span class="font-medium">主数据管理</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="masterdataSubMenu" class="mt-1 space-y-1 hidden">
+                            <li>
+                                <a href="{{ url_for('masterdata.masterdata') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">设备主数据</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('masterdata.mro') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">MRO主数据</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('users.users') }}" class="flex items-center gap-3 px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            <span class="font-medium">人员管理</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="h-16 border-b border-[#141D42] bg-[#141D42] flex items-center justify-between px-6">
+                <div class="flex items-center gap-4">
+                    <button id="toggleSidebarBtn" class="text-slate-200 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" x2="20" y1="12" y2="12"></line>
+                            <line x1="4" x2="20" y1="6" y2="6"></line>
+                            <line x1="4" x2="20" y1="18" y2="18"></line>
+                        </svg>
+                    </button>
+                    <h1 class="text-xl font-semibold text-white">传感器管理</h1>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <button class="flex items-center gap-2 text-slate-200 hover:text-white transition-colors">
+                            <span class="font-medium text-white">{{ user.email }}</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                            </svg>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 hidden">
+                            <a href="#" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">个人资料</a>
+                            <a href="{{ url_for('auth.logout') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6 bg-slate-50">
+                <div class="max-w-6xl mx-auto">
+                    <!-- Tab Navigation -->
+                    <div class="mb-6 border-b border-slate-200">
+                        <ul class="flex space-x-8" id="sensorTabs">
+                            <li>
+                                <button id="tabSensorManagement" class="px-1 py-4 border-b-2 border-goodyear-blue text-goodyear-blue font-medium">
+                                    传感器管理
+                                </button>
+                            </li>
+                            <li>
+                                <button id="tabSensorSimulation" class="px-1 py-4 border-b-2 border-transparent text-slate-500 hover:text-slate-700 font-medium">
+                                    传感器数据模拟
+                                </button>
+                            </li>
+                            <li>
+                                <button id="tabSensorTypeManagement" class="px-1 py-4 border-b-2 border-transparent text-slate-500 hover:text-slate-700 font-medium">
+                                    传感器类型管理
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Tab Content -->
+                    <div id="tabContent">
+                        <!-- 传感器管理 Tab -->
+                        <div id="sensorManagementTab" class="block">
+                            <div class="bg-white rounded-lg shadow-sm p-6">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h2 class="text-xl font-semibold text-slate-900">传感器管理</h2>
+                                    <button id="addSensorBtn" class="bg-goodyear-blue text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                        <span>添加传感器</span>
+                                    </button>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-slate-200">
+                                        <thead class="bg-slate-50">
+                                            <tr>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">ID</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">传感器ID</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">名称</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">类型</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">单位</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="sensorsTable" class="bg-white divide-y divide-slate-200">
+                                            <!-- 传感器数据将通过JavaScript动态生成 -->
+                                            <tr>
+                                                <td colspan="6" class="px-6 py-4 text-center text-slate-400">
+                                                    加载传感器数据中...
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 传感器数据模拟 Tab -->
+                        <div id="sensorSimulationTab" class="hidden">
+                            <div class="bg-white rounded-lg shadow-sm p-6">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h2 class="text-xl font-semibold text-slate-900">传感器数据模拟</h2>
+                                    <button id="addSimulationBtn" class="bg-goodyear-blue text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                        <span>添加模拟配置</span>
+                                    </button>
+                                </div>
+
+                                <!-- 模拟配置表格 -->
+                                <div class="overflow-x-auto mb-6">
+                                    <table class="min-w-full divide-y divide-slate-200">
+                                        <thead class="bg-slate-50">
+                                            <tr>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">ID</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">传感器</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">最小值</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">最大值</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">频率 (秒)</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">状态</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="simulationsTable" class="bg-white divide-y divide-slate-200">
+                                            <!-- 模拟配置数据将通过JavaScript动态生成 -->
+                                            <tr>
+                                                <td colspan="7" class="px-6 py-4 text-center text-slate-400">
+                                                    加载模拟配置数据中...
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+
+                            </div>
+                        </div>
+
+                        <!-- 传感器类型管理 Tab -->
+                        <div id="sensorTypeManagementTab" class="hidden">
+                            <div class="bg-white rounded-lg shadow-sm p-6">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h2 class="text-xl font-semibold text-slate-900">传感器类型管理</h2>
+                                    <button id="addSensorTypeBtn" class="bg-goodyear-blue text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                        <span>添加传感器类型</span>
+                                    </button>
+                                </div>
+
+                                <!-- 传感器类型表格 -->
+                                <div class="overflow-x-auto mb-6">
+                                    <table class="min-w-full divide-y divide-slate-200">
+                                        <thead class="bg-slate-50">
+                                            <tr>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">ID</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">名称</th>
+                                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="sensorTypesTable" class="bg-white divide-y divide-slate-200">
+                                            <!-- 传感器类型数据将通过JavaScript动态生成 -->
+                                            <tr>
+                                                <td colspan="3" class="px-6 py-4 text-center text-slate-400">
+                                                    加载传感器类型数据中...
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 添加传感器类型模态框 -->
+    <div id="addSensorTypeModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-slate-900">添加传感器类型</h3>
+                <button class="close-modal text-slate-400 hover:text-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="addSensorTypeForm">
+                <div class="mb-4">
+                    <label for="sensorTypeName" class="block text-sm font-medium text-slate-700 mb-1">名称</label>
+                    <input type="text" id="sensorTypeName" name="name" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" class="close-modal px-4 py-2 border border-slate-300 rounded-md hover:bg-slate-50 transition-colors">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-goodyear-blue text-white rounded-md hover:bg-blue-700 transition-colors">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加传感器模态框 -->
+    <div id="addSensorModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-slate-900">添加传感器</h3>
+                <button class="close-modal text-slate-400 hover:text-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="addSensorForm">
+                <div class="mb-4">
+                    <label for="sensorId" class="block text-sm font-medium text-slate-700 mb-1">传感器ID</label>
+                    <input type="text" id="sensorId" name="sensor_id" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                </div>
+                <div class="mb-4">
+                    <label for="sensorName" class="block text-sm font-medium text-slate-700 mb-1">名称</label>
+                    <input type="text" id="sensorName" name="name" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                </div>
+                <div class="mb-4">
+                    <label for="sensorDescription" class="block text-sm font-medium text-slate-700 mb-1">描述</label>
+                    <textarea id="sensorDescription" name="description" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label for="sensorType" class="block text-sm font-medium text-slate-700 mb-1">类型</label>
+                    <select id="sensorType" name="sensor_type_id" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                        <option value="">请选择传感器类型</option>
+                        <!-- 传感器类型选项将通过JavaScript动态生成 -->
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="machineType" class="block text-sm font-medium text-slate-700 mb-1">机器类型</label>
+                    <select id="machineType" name="machine_type_id" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                        <option value="">请选择机器类型</option>
+                        <!-- 机器类型选项将通过JavaScript动态生成 -->
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="machine" class="block text-sm font-medium text-slate-700 mb-1">机器</label>
+                    <select id="machine" name="machine_id" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                        <option value="">请先选择机器类型</option>
+                        <!-- 机器选项将通过JavaScript动态生成 -->
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="component" class="block text-sm font-medium text-slate-700 mb-1">机器部件</label>
+                    <select id="component" name="component_id" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                        <option value="">请先选择机器</option>
+                        <!-- 机器部件选项将通过JavaScript动态生成 -->
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="equipment" class="block text-sm font-medium text-slate-700 mb-1">设备</label>
+                    <select id="equipment" name="equipment_id" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                        <option value="">请先选择机器部件</option>
+                        <!-- 设备选项将通过JavaScript动态生成 -->
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="sensorUnit" class="block text-sm font-medium text-slate-700 mb-1">单位</label>
+                    <input type="text" id="sensorUnit" name="unit" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" class="close-modal px-4 py-2 border border-slate-300 rounded-md hover:bg-slate-50 transition-colors">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-goodyear-blue text-white rounded-md hover:bg-blue-700 transition-colors">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 添加模拟配置模态框 -->
+    <div id="addSimulationModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-slate-900">添加模拟配置</h3>
+                <button class="close-modal text-slate-400 hover:text-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="addSimulationForm">
+                <div class="mb-4">
+                    <label for="simulationSensor" class="block text-sm font-medium text-slate-700 mb-1">传感器</label>
+                    <select id="simulationSensor" name="sensor_id" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                        <option value="">请选择传感器</option>
+                        <!-- 传感器选项将通过JavaScript动态生成 -->
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="minValue" class="block text-sm font-medium text-slate-700 mb-1">最小值</label>
+                    <input type="number" id="minValue" name="min_value" step="0.1" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                </div>
+                <div class="mb-4">
+                    <label for="maxValue" class="block text-sm font-medium text-slate-700 mb-1">最大值</label>
+                    <input type="number" id="maxValue" name="max_value" step="0.1" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                </div>
+                <div class="mb-4">
+                    <label for="frequency" class="block text-sm font-medium text-slate-700 mb-1">频率 (秒)</label>
+                    <input type="number" id="frequency" name="frequency" min="1" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" class="close-modal px-4 py-2 border border-slate-300 rounded-md hover:bg-slate-50 transition-colors">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-goodyear-blue text-white rounded-md hover:bg-blue-700 transition-colors">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // 初始化Lucide图标
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+        
+        // 点击用户名显示下拉菜单
+        const userButton = document.querySelector('button.flex.items-center.gap-2');
+        const dropdownMenu = document.querySelector('.absolute.right-0.mt-2.w-48');
+        
+        if (userButton && dropdownMenu) {
+            userButton.addEventListener('click', function() {
+                dropdownMenu.classList.toggle('hidden');
+            });
+            
+            // 点击其他地方关闭下拉菜单
+            document.addEventListener('click', function(event) {
+                if (!userButton.contains(event.target) && !dropdownMenu.contains(event.target)) {
+                    dropdownMenu.classList.add('hidden');
+                }
+            });
+        }
+        
+        // Tab切换功能
+        function setupTabs() {
+            const tabSensorTypeManagement = document.getElementById('tabSensorTypeManagement');
+            const tabSensorManagement = document.getElementById('tabSensorManagement');
+            const tabSensorSimulation = document.getElementById('tabSensorSimulation');
+            const sensorTypeManagementTab = document.getElementById('sensorTypeManagementTab');
+            const sensorManagementTab = document.getElementById('sensorManagementTab');
+            const sensorSimulationTab = document.getElementById('sensorSimulationTab');
+            
+            tabSensorTypeManagement.addEventListener('click', function() {
+                // 切换Tab样式
+                tabSensorTypeManagement.classList.add('border-goodyear-blue', 'text-goodyear-blue');
+                tabSensorTypeManagement.classList.remove('border-transparent', 'text-slate-500');
+                tabSensorManagement.classList.add('border-transparent', 'text-slate-500');
+                tabSensorManagement.classList.remove('border-goodyear-blue', 'text-goodyear-blue');
+                tabSensorSimulation.classList.add('border-transparent', 'text-slate-500');
+                tabSensorSimulation.classList.remove('border-goodyear-blue', 'text-goodyear-blue');
+                
+                // 切换Tab内容
+                sensorTypeManagementTab.classList.remove('hidden');
+                sensorTypeManagementTab.classList.add('block');
+                sensorManagementTab.classList.add('hidden');
+                sensorManagementTab.classList.remove('block');
+                sensorSimulationTab.classList.add('hidden');
+                sensorSimulationTab.classList.remove('block');
+                
+                // 加载传感器类型数据
+                loadSensorTypes();
+            });
+            
+            tabSensorManagement.addEventListener('click', function() {
+                // 切换Tab样式
+                tabSensorManagement.classList.add('border-goodyear-blue', 'text-goodyear-blue');
+                tabSensorManagement.classList.remove('border-transparent', 'text-slate-500');
+                tabSensorTypeManagement.classList.add('border-transparent', 'text-slate-500');
+                tabSensorTypeManagement.classList.remove('border-goodyear-blue', 'text-goodyear-blue');
+                tabSensorSimulation.classList.add('border-transparent', 'text-slate-500');
+                tabSensorSimulation.classList.remove('border-goodyear-blue', 'text-goodyear-blue');
+                
+                // 切换Tab内容
+                sensorManagementTab.classList.remove('hidden');
+                sensorManagementTab.classList.add('block');
+                sensorTypeManagementTab.classList.add('hidden');
+                sensorTypeManagementTab.classList.remove('block');
+                sensorSimulationTab.classList.add('hidden');
+                sensorSimulationTab.classList.remove('block');
+            });
+            
+            tabSensorSimulation.addEventListener('click', function() {
+                // 切换Tab样式
+                tabSensorSimulation.classList.add('border-goodyear-blue', 'text-goodyear-blue');
+                tabSensorSimulation.classList.remove('border-transparent', 'text-slate-500');
+                tabSensorTypeManagement.classList.add('border-transparent', 'text-slate-500');
+                tabSensorTypeManagement.classList.remove('border-goodyear-blue', 'text-goodyear-blue');
+                tabSensorManagement.classList.add('border-transparent', 'text-slate-500');
+                tabSensorManagement.classList.remove('border-goodyear-blue', 'text-goodyear-blue');
+                
+                // 切换Tab内容
+                sensorSimulationTab.classList.remove('hidden');
+                sensorSimulationTab.classList.add('block');
+                sensorTypeManagementTab.classList.add('hidden');
+                sensorTypeManagementTab.classList.remove('block');
+                sensorManagementTab.classList.add('hidden');
+                sensorManagementTab.classList.remove('block');
+                
+                // 加载模拟配置数据
+                loadSimulations();
+            });
+        }
+        
+        // 加载传感器类型数据
+        async function loadSensorTypes() {
+            try {
+                const response = await fetch('/api/sensor-types');
+                if (!response.ok) {
+                    throw new Error('Failed to load sensor types');
+                }
+                const types = await response.json();
+                renderSensorTypes(types);
+                populateSensorTypeOptions(types);
+            } catch (error) {
+                console.error('Error loading sensor types:', error);
+                document.getElementById('sensorTypesTable').innerHTML = `
+                    <tr>
+                        <td colspan="3" class="px-6 py-4 text-center text-red-500">
+                            加载传感器类型数据失败
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        // 渲染传感器类型表格
+        function renderSensorTypes(types) {
+            const tableBody = document.getElementById('sensorTypesTable');
+            
+            if (types.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="px-6 py-4 text-center text-slate-400">
+                            暂无传感器类型数据
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = types.map(type => `
+                <tr data-type-id="${type.id}">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">${type.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">${type.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                        <button class="text-blue-600 hover:text-blue-900 mr-3 edit-type-btn" data-type-id="${type.id}">编辑</button>
+                        <button class="text-red-600 hover:text-red-900 delete-type-btn" data-type-id="${type.id}">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // 绑定编辑和删除按钮事件
+            document.querySelectorAll('.edit-type-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const typeId = this.dataset.typeId;
+                    editSensorType(typeId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-type-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const typeId = this.dataset.typeId;
+                    deleteSensorType(typeId);
+                });
+            });
+        }
+        
+        // 编辑传感器类型
+        async function editSensorType(typeId) {
+            try {
+                const response = await fetch(`/api/sensor-types/${typeId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to load sensor type');
+                }
+                const type = await response.json();
+                
+                // 填充表单
+                document.getElementById('sensorTypeName').value = type.name;
+                document.getElementById('addSensorTypeForm').dataset.editId = typeId;
+                document.querySelector('#addSensorTypeModal h3').textContent = '编辑传感器类型';
+                document.getElementById('addSensorTypeModal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error loading sensor type:', error);
+                alert('加载传感器类型数据失败');
+            }
+        }
+        
+        // 删除传感器类型
+        async function deleteSensorType(typeId) {
+            if (!confirm('确定要删除这个传感器类型吗？')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/sensor-types/${typeId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    loadSensorTypes();
+                } else {
+                    alert('删除传感器类型失败');
+                }
+            } catch (error) {
+                console.error('Error deleting sensor type:', error);
+                alert('删除传感器类型失败');
+            }
+        }
+        
+        // 填充传感器类型选项
+        function populateSensorTypeOptions(types) {
+            const select = document.getElementById('sensorType');
+            select.innerHTML = '<option value="">请选择传感器类型</option>';
+            types.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type.id;
+                option.textContent = type.name;
+                select.appendChild(option);
+            });
+        }
+        
+        // 加载机器类型
+        async function loadMachineTypes() {
+            try {
+                const response = await fetch('/api/machine-types');
+                if (!response.ok) {
+                    throw new Error('Failed to load machine types');
+                }
+                const types = await response.json();
+                populateMachineTypeOptions(types);
+            } catch (error) {
+                console.error('Error loading machine types:', error);
+            }
+        }
+        
+        // 填充机器类型选项
+        function populateMachineTypeOptions(types) {
+            const select = document.getElementById('machineType');
+            select.innerHTML = '<option value="">请选择机器类型</option>';
+            types.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type.id;
+                option.textContent = type.name;
+                select.appendChild(option);
+            });
+        }
+        
+        // 加载机器
+        async function loadMachines(machineTypeId) {
+            try {
+                const response = await fetch(`/api/machines?machine_type_id=${machineTypeId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to load machines');
+                }
+                const machines = await response.json();
+                populateMachineOptions(machines);
+            } catch (error) {
+                console.error('Error loading machines:', error);
+            }
+        }
+        
+        // 填充机器选项
+        function populateMachineOptions(machines) {
+            const select = document.getElementById('machine');
+            select.innerHTML = '<option value="">请选择机器</option>';
+            machines.forEach(machine => {
+                const option = document.createElement('option');
+                option.value = machine.id;
+                option.textContent = `${machine.machine_id} - ${machine.name}`;
+                select.appendChild(option);
+            });
+            // 重置子选择框
+            document.getElementById('component').innerHTML = '<option value="">请先选择机器</option>';
+            document.getElementById('equipment').innerHTML = '<option value="">请先选择机器部件</option>';
+        }
+        
+        // 加载机器部件
+        async function loadComponents(machineId) {
+            try {
+                const response = await fetch(`/api/machine-components?machine_id=${machineId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to load components');
+                }
+                const components = await response.json();
+                populateComponentOptions(components);
+            } catch (error) {
+                console.error('Error loading components:', error);
+            }
+        }
+        
+        // 填充机器部件选项
+        function populateComponentOptions(components) {
+            const select = document.getElementById('component');
+            select.innerHTML = '<option value="">请选择机器部件</option>';
+            components.forEach(component => {
+                const option = document.createElement('option');
+                option.value = component.id;
+                option.textContent = `${component.component_name} - ${component.description || ''}`;
+                select.appendChild(option);
+            });
+            // 重置子选择框
+            document.getElementById('equipment').innerHTML = '<option value="">请先选择机器部件</option>';
+        }
+        
+        // 加载设备
+        async function loadEquipments(componentId) {
+            try {
+                const response = await fetch(`/api/equipments?component_id=${componentId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to load equipments');
+                }
+                const equipments = await response.json();
+                populateEquipmentOptions(equipments);
+            } catch (error) {
+                console.error('Error loading equipments:', error);
+            }
+        }
+        
+        // 填充设备选项
+        function populateEquipmentOptions(equipments) {
+            const select = document.getElementById('equipment');
+            select.innerHTML = '<option value="">请选择设备</option>';
+            equipments.forEach(equipment => {
+                const option = document.createElement('option');
+                option.value = equipment.id;
+                option.textContent = `${equipment.equipment_id} - ${equipment.name}`;
+                select.appendChild(option);
+            });
+        }
+        
+        // 设置级联选择事件
+        function setupCascadeSelects() {
+            const machineTypeSelect = document.getElementById('machineType');
+            const machineSelect = document.getElementById('machine');
+            const componentSelect = document.getElementById('component');
+            
+            if (machineTypeSelect) {
+                machineTypeSelect.addEventListener('change', function() {
+                    const machineTypeId = this.value;
+                    if (machineTypeId) {
+                        loadMachines(machineTypeId);
+                    } else {
+                        document.getElementById('machine').innerHTML = '<option value="">请先选择机器类型</option>';
+                        document.getElementById('component').innerHTML = '<option value="">请先选择机器</option>';
+                        document.getElementById('equipment').innerHTML = '<option value="">请先选择机器部件</option>';
+                    }
+                });
+            }
+            
+            // 传感器类型模态框处理
+        function setupSensorTypeModal() {
+            const addSensorTypeBtn = document.getElementById('addSensorTypeBtn');
+            const addSensorTypeModal = document.getElementById('addSensorTypeModal');
+            const addSensorTypeForm = document.getElementById('addSensorTypeForm');
+            const closeModalButtons = document.querySelectorAll('.close-modal');
+            
+            if (addSensorTypeBtn) {
+                addSensorTypeBtn.addEventListener('click', function() {
+                    addSensorTypeModal.classList.remove('hidden');
+                });
+            }
+            
+            if (closeModalButtons) {
+                closeModalButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        addSensorTypeModal.classList.add('hidden');
+                        document.getElementById('addSensorModal').classList.add('hidden');
+                        document.getElementById('addSimulationModal').classList.add('hidden');
+                    });
+                });
+            }
+            
+            if (addSensorTypeForm) {
+                addSensorTypeForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    const formData = new FormData(this);
+                    const data = Object.fromEntries(formData);
+                    
+                    try {
+                        const response = await fetch('/api/sensor-types', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(data)
+                        });
+                        
+                        if (!response.ok) {
+                            throw new Error('Failed to add sensor type');
+                        }
+                        
+                        // 关闭模态框
+                        addSensorTypeModal.classList.add('hidden');
+                        // 重置表单
+                        this.reset();
+                        // 重新加载传感器类型数据
+                        loadSensorTypes();
+                    } catch (error) {
+                        console.error('Error adding sensor type:', error);
+                        alert('添加传感器类型失败');
+                    }
+                });
+            }
+        }
+        
+        if (machineSelect) {
+                machineSelect.addEventListener('change', function() {
+                    const machineId = this.value;
+                    if (machineId) {
+                        loadComponents(machineId);
+                    } else {
+                        document.getElementById('component').innerHTML = '<option value="">请先选择机器</option>';
+                        document.getElementById('equipment').innerHTML = '<option value="">请先选择机器部件</option>';
+                    }
+                });
+            }
+            
+            if (componentSelect) {
+                componentSelect.addEventListener('change', function() {
+                    const componentId = this.value;
+                    if (componentId) {
+                        loadEquipments(componentId);
+                    } else {
+                        document.getElementById('equipment').innerHTML = '<option value="">请先选择机器部件</option>';
+                    }
+                });
+            }
+        }
+        
+        // 加载传感器数据
+        async function loadSensors() {
+            try {
+                const response = await fetch('/api/sensors');
+                if (!response.ok) {
+                    throw new Error('Failed to load sensors');
+                }
+                const sensors = await response.json();
+                renderSensors(sensors);
+                populateSensorOptions(sensors);
+            } catch (error) {
+                console.error('Error loading sensors:', error);
+                document.getElementById('sensorsTable').innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-6 py-4 text-center text-red-500">
+                            加载传感器数据失败
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        // 渲染传感器表格
+        function renderSensors(sensors) {
+            const tableBody = document.getElementById('sensorsTable');
+            
+            if (sensors.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-6 py-4 text-center text-slate-400">
+                            暂无传感器数据
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = sensors.map(sensor => `
+                <tr data-sensor-id="${sensor.id}">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">${sensor.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">${sensor.sensor_id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">${sensor.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">${sensor.sensor_type_name || '未设置'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">${sensor.unit}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                        <button class="text-blue-600 hover:text-blue-900 mr-3 edit-sensor-btn" data-sensor-id="${sensor.id}">编辑</button>
+                        <button class="text-red-600 hover:text-red-900 delete-sensor-btn" data-sensor-id="${sensor.id}">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // 绑定编辑和删除按钮事件
+            document.querySelectorAll('.edit-sensor-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const sensorId = this.dataset.sensorId;
+                    editSensor(sensorId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-sensor-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const sensorId = this.dataset.sensorId;
+                    deleteSensor(sensorId);
+                });
+            });
+        }
+        
+        // 编辑传感器
+        async function editSensor(sensorId) {
+            try {
+                const response = await fetch(`/api/sensors/${sensorId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to load sensor');
+                }
+                const sensor = await response.json();
+                
+                // 填充表单
+                document.getElementById('sensorId').value = sensor.sensor_id;
+                document.getElementById('sensorName').value = sensor.name;
+                document.getElementById('sensorDescription').value = sensor.description || '';
+                document.getElementById('sensorType').value = sensor.sensor_type_id;
+                document.getElementById('sensorUnit').value = sensor.unit;
+                
+                // 保存传感器ID用于更新
+                document.getElementById('addSensorForm').dataset.editId = sensorId;
+                // 修改表单标题
+                document.querySelector('#addSensorModal h3').textContent = '编辑传感器';
+                
+                // 加载机器类型等级联数据
+                if (sensor.machine_type_id) {
+                    document.getElementById('machineType').value = sensor.machine_type_id;
+                    await loadMachines(sensor.machine_type_id);
+                    if (sensor.machine_id) {
+                        document.getElementById('machine').value = sensor.machine_id;
+                        await loadComponents(sensor.machine_id);
+                        if (sensor.component_id) {
+                            document.getElementById('component').value = sensor.component_id;
+                            await loadEquipments(sensor.component_id);
+                            if (sensor.equipment_id) {
+                                document.getElementById('equipment').value = sensor.equipment_id;
+                            }
+                        }
+                    }
+                }
+                
+                // 显示模态框
+                document.getElementById('addSensorModal').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error loading sensor:', error);
+                alert('加载传感器数据失败');
+            }
+        }
+        
+        // 删除传感器
+        async function deleteSensor(sensorId) {
+            if (!confirm('确定要删除这个传感器吗？')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/sensors/${sensorId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    loadSensors();
+                } else {
+                    alert('删除传感器失败');
+                }
+            } catch (error) {
+                console.error('Error deleting sensor:', error);
+                alert('删除传感器失败');
+            }
+        }
+        
+        // 填充传感器选项（用于模拟配置）
+        function populateSensorOptions(sensors) {
+            const select = document.getElementById('simulationSensor');
+            if (select) {
+                select.innerHTML = '<option value="">请选择传感器</option>';
+                sensors.forEach(sensor => {
+                    const option = document.createElement('option');
+                    option.value = sensor.id;
+                    option.textContent = `${sensor.sensor_id} - ${sensor.name}`;
+                    select.appendChild(option);
+                });
+            }
+        }
+        
+        // 加载模拟配置数据
+        async function loadSimulations() {
+            try {
+                const response = await fetch('/api/sensor-simulations');
+                if (!response.ok) {
+                    throw new Error('Failed to load simulations');
+                }
+                const simulations = await response.json();
+                renderSimulations(simulations);
+            } catch (error) {
+                console.error('Error loading simulations:', error);
+                document.getElementById('simulationsTable').innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-6 py-4 text-center text-red-500">
+                            加载模拟配置数据失败
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        // 编辑模拟配置
+        async function editSimulation(simulationId) {
+            try {
+                console.log('开始编辑模拟配置，ID:', simulationId);
+                const response = await fetch(`/api/sensor-simulations/${simulationId}`);
+                console.log('API响应状态:', response.status);
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    console.error('API错误:', errorData);
+                    throw new Error(`Failed to load simulation: ${response.status} ${errorData.error || ''}`);
+                }
+                const simulation = await response.json();
+                console.log('获取到的模拟配置数据:', simulation);
+                
+                // 检查元素是否存在
+                const simulationSensor = document.getElementById('simulationSensor');
+                const minValue = document.getElementById('minValue');
+                const maxValue = document.getElementById('maxValue');
+                const frequency = document.getElementById('frequency');
+                const addSimulationForm = document.getElementById('addSimulationForm');
+                const addSimulationModal = document.getElementById('addSimulationModal');
+                
+                console.log('元素存在性检查:', {
+                    simulationSensor: !!simulationSensor,
+                    minValue: !!minValue,
+                    maxValue: !!maxValue,
+                    frequency: !!frequency,
+                    addSimulationForm: !!addSimulationForm,
+                    addSimulationModal: !!addSimulationModal
+                });
+                
+                // 填充表单
+                if (simulationSensor) simulationSensor.value = simulation.sensor_id;
+                if (minValue) minValue.value = simulation.min_value;
+                if (maxValue) maxValue.value = simulation.max_value;
+                if (frequency) frequency.value = simulation.frequency;
+                
+                // 设置编辑ID
+                if (addSimulationForm) addSimulationForm.dataset.editId = simulationId;
+                
+                // 显示模态框
+                if (addSimulationModal) addSimulationModal.classList.remove('hidden');
+                
+                console.log('编辑模拟配置成功');
+            } catch (error) {
+                console.error('Error loading simulation:', error);
+                alert(`加载模拟配置数据失败: ${error.message}`);
+            }
+        }
+        
+        // 删除模拟配置
+        async function deleteSimulation(simulationId) {
+            if (!confirm('确定要删除这个模拟配置吗？')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/sensor-simulations/${simulationId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    // 停止该模拟的定时任务
+                    stopSimulation(simulationId);
+                    loadSimulations();
+                } else {
+                    alert('删除模拟配置失败');
+                }
+            } catch (error) {
+                console.error('Error deleting simulation:', error);
+                alert('删除模拟配置失败');
+            }
+        }
+        
+        // 渲染模拟配置表格
+        function renderSimulations(simulations) {
+            const tableBody = document.getElementById('simulationsTable');
+            
+            if (simulations.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-6 py-4 text-center text-slate-400">
+                            暂无模拟配置数据
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tableBody.innerHTML = simulations.map(simulation => `
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">${simulation.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">${simulation.sensor_name || '未设置'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">${simulation.min_value}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">${simulation.max_value}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">${simulation.frequency}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium ${simulation.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}">
+                            ${simulation.is_active ? '运行中' : '已停止'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                        <button onclick="editSimulation(${simulation.id})" class="text-blue-600 hover:text-blue-900 mr-3">编辑</button>
+                        <button onclick="deleteSimulation(${simulation.id})" class="text-red-600 hover:text-red-900">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+
+        
+        // 模态框操作
+        function setupModals() {
+            // 添加传感器类型模态框
+            const addSensorTypeBtn = document.getElementById('addSensorTypeBtn');
+            const addSensorTypeModal = document.getElementById('addSensorTypeModal');
+            const addSensorTypeForm = document.getElementById('addSensorTypeForm');
+            
+            addSensorTypeBtn.addEventListener('click', () => {
+                addSensorTypeForm.reset();
+                delete addSensorTypeForm.dataset.editId;
+                document.querySelector('#addSensorTypeModal h3').textContent = '添加传感器类型';
+                addSensorTypeModal.classList.remove('hidden');
+            });
+            
+            // 添加传感器模态框
+            const addSensorBtn = document.getElementById('addSensorBtn');
+            const addSensorModal = document.getElementById('addSensorModal');
+            const addSensorForm = document.getElementById('addSensorForm');
+            
+            addSensorBtn.addEventListener('click', () => {
+                // 重置表单和编辑状态
+                addSensorForm.reset();
+                delete addSensorForm.dataset.editId;
+                document.querySelector('#addSensorModal h3').textContent = '添加传感器';
+                // 重置级联选择框
+                document.getElementById('machineType').innerHTML = '<option value="">请选择机器类型</option>';
+                document.getElementById('machine').innerHTML = '<option value="">请先选择机器类型</option>';
+                document.getElementById('component').innerHTML = '<option value="">请先选择机器</option>';
+                document.getElementById('equipment').innerHTML = '<option value="">请先选择机器部件</option>';
+                // 重新加载机器类型
+                loadMachineTypes();
+                addSensorModal.classList.remove('hidden');
+            });
+            
+            // 添加模拟配置模态框
+            const addSimulationBtn = document.getElementById('addSimulationBtn');
+            const addSimulationModal = document.getElementById('addSimulationModal');
+            const addSimulationForm = document.getElementById('addSimulationForm');
+            
+            if (addSimulationBtn) {
+                addSimulationBtn.addEventListener('click', () => {
+                    // 重置表单和编辑状态
+                    addSimulationForm.reset();
+                    delete addSimulationForm.dataset.editId;
+                    addSimulationModal.classList.remove('hidden');
+                });
+            }
+            
+            // 关闭模态框
+            document.querySelectorAll('.close-modal').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const modal = button.closest('.fixed');
+                    modal.classList.add('hidden');
+                });
+            });
+            
+            // 提交传感器类型表单（添加或编辑）
+            addSensorTypeForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(addSensorTypeForm);
+                const data = {
+                    name: formData.get('name')
+                };
+                
+                const editId = addSensorTypeForm.dataset.editId;
+                const url = editId ? `/api/sensor-types/${editId}` : '/api/sensor-types';
+                const method = editId ? 'PUT' : 'POST';
+                
+                try {
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    if (response.ok) {
+                        addSensorTypeModal.classList.add('hidden');
+                        addSensorTypeForm.reset();
+                        delete addSensorTypeForm.dataset.editId;
+                        document.querySelector('#addSensorTypeModal h3').textContent = '添加传感器类型';
+                        loadSensorTypes();
+                    } else {
+                        alert(editId ? '编辑传感器类型失败' : '添加传感器类型失败');
+                    }
+                } catch (error) {
+                    console.error(editId ? 'Error updating sensor type:' : 'Error adding sensor type:', error);
+                    alert(editId ? '编辑传感器类型失败' : '添加传感器类型失败');
+                }
+            });
+            
+            // 提交传感器表单（添加或编辑）
+            addSensorForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(addSensorForm);
+                const machineId = formData.get('machine_id');
+                const componentId = formData.get('component_id');
+                const equipmentId = formData.get('equipment_id');
+                
+                // 验证必须选择到机器level或更深的层级
+                if (!machineId && !componentId && !equipmentId) {
+                    alert('请至少选择到机器层级或更深的层级');
+                    return;
+                }
+                
+                const data = {
+                    sensor_id: formData.get('sensor_id'),
+                    name: formData.get('name'),
+                    description: formData.get('description'),
+                    sensor_type_id: formData.get('sensor_type_id'),
+                    machine_type_id: formData.get('machine_type_id') || null,
+                    machine_id: machineId || null,
+                    component_id: componentId || null,
+                    equipment_id: equipmentId || null,
+                    unit: formData.get('unit')
+                };
+                
+                const editId = addSensorForm.dataset.editId;
+                const url = editId ? `/api/sensors/${editId}` : '/api/sensors';
+                const method = editId ? 'PUT' : 'POST';
+                
+                try {
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    if (response.ok) {
+                        addSensorModal.classList.add('hidden');
+                        addSensorForm.reset();
+                        delete addSensorForm.dataset.editId;
+                        document.querySelector('#addSensorModal h3').textContent = '添加传感器';
+                        loadSensors();
+                    } else {
+                        alert(editId ? '编辑传感器失败' : '添加传感器失败');
+                    }
+                } catch (error) {
+                    console.error(editId ? 'Error updating sensor:' : 'Error adding sensor:', error);
+                    alert(editId ? '编辑传感器失败' : '添加传感器失败');
+                }
+            });
+            
+            // 提交添加模拟配置表单
+            if (addSimulationForm) {
+                addSimulationForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const formData = new FormData(addSimulationForm);
+                    const data = {
+                        sensor_id: formData.get('sensor_id'),
+                        min_value: parseFloat(formData.get('min_value')),
+                        max_value: parseFloat(formData.get('max_value')),
+                        frequency: parseInt(formData.get('frequency')),
+                        is_active: true // 新建时默认设置为运行中
+                    };
+                    
+                    const editId = addSimulationForm.dataset.editId;
+                    const url = editId ? `/api/sensor-simulations/${editId}` : '/api/sensor-simulations';
+                    const method = editId ? 'PUT' : 'POST';
+                    
+                    try {
+                        const response = await fetch(url, {
+                            method: method,
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(data)
+                        });
+                        
+                        if (response.ok) {
+                            addSimulationModal.classList.add('hidden');
+                            addSimulationForm.reset();
+                            delete addSimulationForm.dataset.editId;
+                            loadSimulations();
+                            // 重新启动所有模拟
+                            startAllSimulations();
+                        } else {
+                            alert(editId ? '编辑模拟配置失败' : '添加模拟配置失败');
+                        }
+                    } catch (error) {
+                        console.error(editId ? 'Error updating simulation:' : 'Error adding simulation:', error);
+                        alert(editId ? '编辑模拟配置失败' : '添加模拟配置失败');
+                    }
+                });
+            }
+        }
+        
+        // 定时生成模拟数据
+        let simulationIntervals = {};
+        
+        // 启动模拟数据生成
+        function startSimulation(simulation) {
+            if (!simulation.is_active || simulationIntervals[simulation.id]) {
+                return;
+            }
+            
+            const interval = simulation.frequency * 1000; // 转换为毫秒
+            simulationIntervals[simulation.id] = setInterval(async () => {
+                try {
+                    await fetch('/api/sensor-simulations/realtime');
+                    console.log(`Generated data for sensor ${simulation.sensor_id}`);
+                } catch (error) {
+                    console.error('Error generating simulation data:', error);
+                }
+            }, interval);
+        }
+        
+        // 停止模拟数据生成
+        function stopSimulation(simulationId) {
+            if (simulationIntervals[simulationId]) {
+                clearInterval(simulationIntervals[simulationId]);
+                delete simulationIntervals[simulationId];
+            }
+        }
+        
+        // 启动所有激活的模拟
+        async function startAllSimulations() {
+            try {
+                const response = await fetch('/api/sensor-simulations');
+                if (response.ok) {
+                    const simulations = await response.json();
+                    simulations.forEach(simulation => {
+                        if (simulation.is_active) {
+                            startSimulation(simulation);
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading simulations:', error);
+            }
+        }
+
+        // 页面加载时加载数据
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSensorTypes();
+            loadSensors();
+            loadMachineTypes();
+            setupModals();
+            setupTabs();
+            setupCascadeSelects();
+            // 启动所有激活的模拟
+            startAllSimulations();
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}" defer></script>
+</body>
+</html>

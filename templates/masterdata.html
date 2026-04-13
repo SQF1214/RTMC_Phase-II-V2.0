@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设备主数据 - Goodyear RTMC</title>
+    <link rel="icon" href="{{ url_for('static', filename='goodyear small logo.png') }}" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/masterdata.css') }}">
+</head>
+<body class="bg-slate-50 text-slate-900">
+    <div id="app" class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 border-r border-slate-200 bg-white flex flex-col flex-shrink-0 transition-all duration-300 overflow-hidden">
+            <div class="h-16 border-b border-slate-200 bg-[#141D42] flex items-center">
+                <img src="{{ url_for('static', filename='goodyearlogo.png') }}" alt="Goodyear Logo" class="w-full h-full object-contain px-3">
+            </div>
+            <nav class="flex-1 overflow-y-auto py-4">
+                <div class="px-6 mb-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">主要菜单</div>
+                <ul class="space-y-1">
+                    <li>
+                        <button id="machineStatusMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                                    <line x1="2" y1="7" x2="22" y2="7"></line>
+                                </svg>
+                                <span class="font-medium">实时机器状态</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="machineStatusSubMenu" class="mt-1 space-y-1">
+                            <li>
+                                <a href="{{ url_for('machine_monitoring.machine_monitoring') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">机器状态监控</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('sensor.sensor_masterdata') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">传感器主数据</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('sensor.sensor_data_view') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">传感器数据查看</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <button id="reMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <path d="M3 3v18h18"></path>
+                                    <path d="M19 9H5"></path>
+                                    <path d="M16 14H5"></path>
+                                    <path d="M12 19H5"></path>
+                                </svg>
+                                <span class="font-medium">RE支柱数据看板</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="reSubMenu" class="mt-1 space-y-1 hidden">
+                        </ul>
+                    </li>
+                    <li>
+                        <button id="redcardMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <path d="M7 4h10"></path>
+                                    <path d="M7 8h10"></path>
+                                    <path d="M7 12h10"></path>
+                                    <path d="M7 16h10"></path>
+                                    <path d="M7 20h10"></path>
+                                </svg>
+                                <span class="font-medium">红卡流程</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="redcardSubMenu" class="mt-1 space-y-1 hidden">
+                            <li>
+                                <a href="{{ url_for('redcard.redcard') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">当前红卡</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('redcard.redcard_history') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">历史红卡</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('redcard.redcard_masterdata') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">红卡流程主数据</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <button id="whywhyMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                    <path d="M12 17h.01"></path>
+                                </svg>
+                                <span class="font-medium">Why-why分析流程</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="whywhySubMenu" class="mt-1 space-y-1 hidden">
+                        </ul>
+                    </li>
+                    <li>
+                        <button id="masterdataMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                                </svg>
+                                <span class="font-medium">主数据管理</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="masterdataSubMenu" class="mt-1 space-y-1 hidden">
+                            <li>
+                                <a href="{{ url_for('masterdata.masterdata') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-goodyear-blue bg-slate-50 border-l-4 border-goodyear-blue transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">设备主数据</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('masterdata.mro') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">MRO主数据</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('users.users') }}" class="flex items-center gap-3 px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            <span class="font-medium">人员管理</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="h-16 border-b border-[#141D42] bg-[#141D42] flex items-center justify-between px-6">
+                <div class="flex items-center gap-4">
+                    <button id="toggleSidebarBtn" class="text-slate-200 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" x2="20" y1="12" y2="12"></line>
+                            <line x1="4" x2="20" y1="6" y2="6"></line>
+                            <line x1="4" x2="20" y1="18" y2="18"></line>
+                        </svg>
+                    </button>
+                    <h1 class="text-xl font-semibold text-white">设备主数据</h1>
+                    <div id="currentDateTime" class="text-slate-200 ml-4"></div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <button class="flex items-center gap-2 text-slate-200 hover:text-white transition-colors">
+                            <span class="font-medium text-white">{{ user.email }}</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                            </svg>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 hidden">
+                            <a href="#" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">个人资料</a>
+                            <a href="{{ url_for('auth.logout') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Content -->
+            <main class="flex-1 overflow-hidden flex">
+                <!-- Left Panel - Tree View -->
+                <div class="w-1/3 border-r border-slate-200 bg-white flex flex-col">
+                    <div class="p-4 border-b border-slate-200 bg-slate-50">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <h2 class="text-lg font-semibold text-slate-900">主数据结构</h2>
+                                <p class="text-sm text-slate-600 mt-1">点击节点查看详情，右键或点击按钮进行操作</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-500 whitespace-nowrap">主数据树显示</span>
+                                <select id="treeDisplayMode" class="text-xs border border-slate-300 rounded-md px-2 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-goodyear-blue">
+                                    <option value="both">编码-名称/描述</option>
+                                    <option value="code">仅编码</option>
+                                    <option value="name_desc">仅名称/描述</option>
+                                </select>
+                                <button id="expandToLeafBtn" type="button" class="text-xs px-2 py-1 rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">
+                                    展开到底
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-2" id="treeContainer">
+                        <!-- Tree will be populated by JavaScript -->
+                    </div>
+                    <div class="p-4 border-t border-slate-200 bg-slate-50">
+                        <div class="flex gap-2">
+                            <button id="addTypeBtn" class="flex-1 bg-goodyear-blue text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-opacity-90 transition-opacity">
+                                + 机器类型
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Panel - Details & Operations -->
+                <div class="flex-1 flex flex-col bg-slate-50">
+                    <!-- Breadcrumb -->
+                    <div class="p-4 border-b border-slate-200 bg-white">
+                        <nav class="flex" aria-label="Breadcrumb">
+                            <ol class="inline-flex items-center space-x-1 md:space-x-3" id="breadcrumb">
+                                <li class="inline-flex items-center">
+                                    <span class="text-sm font-medium text-slate-500">请选择左侧节点</span>
+                                </li>
+                            </ol>
+                        </nav>
+                    </div>
+                    
+                    <!-- Details Content -->
+                    <div class="flex-1 overflow-y-auto p-6" id="detailsContainer">
+                        <div class="bg-white rounded-lg shadow-sm p-6">
+                            <div class="text-center text-slate-500 py-12">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-4 text-slate-300">
+                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                                </svg>
+                                <p class="text-lg font-medium">请从左侧选择一个节点</p>
+                                <p class="text-sm mt-2">点击节点查看详细信息，或点击"+"按钮添加新数据</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Machine Type Modal -->
+    <div id="typeModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="typeModalTitle" class="text-lg font-semibold text-slate-900">添加机器类型</h2>
+                <button id="closeTypeModalBtn" class="text-slate-500 hover:text-slate-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" x2="6" y1="6" y2="18"></line>
+                        <line x1="6" x2="18" y1="6" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="typeForm">
+                <input type="hidden" id="typeId">
+                <div class="space-y-4">
+                    <div>
+                        <label for="typeDescription" class="block text-sm font-medium text-slate-700 mb-1">名称</label>
+                        <textarea id="typeDescription" name="typeDescription" rows="2" required class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue focus:border-transparent"></textarea>
+                    </div>
+                    <div>
+                        <label for="typeName" class="block text-sm font-medium text-slate-700 mb-1">编码</label>
+                        <input type="text" id="typeName" name="typeName" required class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue focus:border-transparent">
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button" id="cancelTypeBtn" class="px-4 py-2 border border-slate-300 rounded-md text-slate-700 font-medium hover:bg-slate-50 transition-colors">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-goodyear-blue text-white rounded-md font-medium hover:bg-opacity-90 transition-opacity">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Machine Modal -->
+    <div id="machineModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="machineModalTitle" class="text-lg font-semibold text-slate-900">添加机器</h2>
+                <button id="closeMachineModalBtn" class="text-slate-500 hover:text-slate-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" x2="6" y1="6" y2="18"></line>
+                        <line x1="6" x2="18" y1="6" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="machineForm">
+                <input type="hidden" id="machineId">
+                <input type="hidden" id="machineTypeId">
+                <div class="space-y-4">
+                    <div>
+                        <label for="machineName" class="block text-sm font-medium text-slate-700 mb-1">名称</label>
+                        <input type="text" id="machineName" name="machineName" required class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue focus:border-transparent">
+                    </div>
+                    <div>
+                        <label for="machineCode" class="block text-sm font-medium text-slate-700 mb-1">编码</label>
+                        <input type="text" id="machineCode" name="machineCode" required class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue focus:border-transparent">
+                    </div>
+                    <div>
+                        <label for="machineDescription" class="block text-sm font-medium text-slate-700 mb-1">描述</label>
+                        <textarea id="machineDescription" name="machineDescription" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue focus:border-transparent"></textarea>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button" id="cancelMachineBtn" class="px-4 py-2 border border-slate-300 rounded-md text-slate-700 font-medium hover:bg-slate-50 transition-colors">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-goodyear-blue text-white rounded-md font-medium hover:bg-opacity-90 transition-opacity">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Component Modal -->
+    <div id="componentModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="componentModalTitle" class="text-lg font-semibold text-slate-900">添加机器部件</h2>
+                <button id="closeComponentModalBtn" class="text-slate-500 hover:text-slate-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" x2="6" y1="6" y2="18"></line>
+                        <line x1="6" x2="18" y1="6" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="componentForm">
+                <input type="hidden" id="componentId">
+                <input type="hidden" id="componentMachineId">
+                <div class="space-y-4">
+                    <div>
+                        <label for="componentDescription" class="block text-sm font-medium text-slate-700 mb-1">名称</label>
+                        <textarea id="componentDescription" name="componentDescription" rows="2" required class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue focus:border-transparent"></textarea>
+                    </div>
+                    <div>
+                        <label for="componentName" class="block text-sm font-medium text-slate-700 mb-1">编码</label>
+                        <input type="text" id="componentName" name="componentName" required class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue focus:border-transparent">
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button" id="cancelComponentBtn" class="px-4 py-2 border border-slate-300 rounded-md text-slate-700 font-medium hover:bg-slate-50 transition-colors">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-goodyear-blue text-white rounded-md font-medium hover:bg-opacity-90 transition-opacity">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Equipment Modal -->
+    <div id="equipmentModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="equipmentModalTitle" class="text-lg font-semibold text-slate-900">添加设备</h2>
+                <button id="closeEquipmentModalBtn" class="text-slate-500 hover:text-slate-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" x2="6" y1="6" y2="18"></line>
+                        <line x1="6" x2="18" y1="6" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="equipmentForm">
+                <input type="hidden" id="equipmentId">
+                <input type="hidden" id="equipmentComponentId">
+                <div class="space-y-4">
+                    <div>
+                        <label for="equipmentName" class="block text-sm font-medium text-slate-700 mb-1">名称</label>
+                        <input type="text" id="equipmentName" name="equipmentName" required class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue focus:border-transparent">
+                    </div>
+                    <div>
+                        <label for="equipmentCode" class="block text-sm font-medium text-slate-700 mb-1">编码</label>
+                        <input type="text" id="equipmentCode" name="equipmentCode" required class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue focus:border-transparent">
+                    </div>
+                    <div>
+                        <label for="equipmentStatus" class="block text-sm font-medium text-slate-700 mb-1">状态</label>
+                        <select id="equipmentStatus" name="equipmentStatus" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue focus:border-transparent">
+                            <option value="normal">正常</option>
+                            <option value="maintenance">维护中</option>
+                            <option value="fault">故障</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="equipmentDescription" class="block text-sm font-medium text-slate-700 mb-1">描述</label>
+                        <textarea id="equipmentDescription" name="equipmentDescription" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue focus:border-transparent"></textarea>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button" id="cancelEquipmentBtn" class="px-4 py-2 border border-slate-300 rounded-md text-slate-700 font-medium hover:bg-slate-50 transition-colors">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-goodyear-blue text-white rounded-md font-medium hover:bg-opacity-90 transition-opacity">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="bomModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-slate-900">关联物料</h2>
+                <button id="closeBomModalBtn" class="text-slate-500 hover:text-slate-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" x2="6" y1="6" y2="18"></line>
+                        <line x1="6" x2="18" y1="6" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="bomForm">
+                <input type="hidden" id="bomSelectedMaterialId">
+                <div class="space-y-4">
+                    <div>
+                        <label for="bomSearchInput" class="block text-sm font-medium text-slate-700 mb-1">搜索</label>
+                        <input type="text" id="bomSearchInput" class="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-goodyear-blue focus:border-transparent" placeholder="模糊搜索物料号/物料描述">
+                    </div>
+                    <div>
+                        <label for="bomTypeFilter" class="block text-sm font-medium text-slate-700 mb-1">物料种类</label>
+                        <select id="bomTypeFilter" class="w-full px-3 py-2 border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-goodyear-blue focus:border-transparent">
+                            <option value="">全部</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <div class="text-sm font-medium text-slate-700">搜索结果</div>
+                            <button id="bomSearchBtn" type="button" class="text-xs px-2 py-1 rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">
+                                查询
+                            </button>
+                        </div>
+                        <div id="bomSearchResults" class="max-h-72 overflow-auto border border-slate-200 rounded-md divide-y divide-slate-200"></div>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button" id="cancelBomBtn" class="px-4 py-2 border border-slate-300 rounded-md text-slate-700 font-medium hover:bg-slate-50 transition-colors">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-goodyear-blue text-white rounded-md font-medium hover:bg-opacity-90 transition-opacity">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/masterdata.js') }}" defer></script>
+</body>
+</html>

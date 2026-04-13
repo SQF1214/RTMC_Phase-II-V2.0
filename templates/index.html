@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goodyear RTMC - 系统首页</title>
+    <link rel="icon" href="{{ url_for('static', filename='goodyear small logo.png') }}" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-item-active { background-color: #f8fafc; border-left: 4px solid #004EA8; }
+        .bg-goodyear-blue { background-color: #004EA8; }
+        .bg-goodyear-gradient { background: linear-gradient(135deg, #004EA8 0%, #003875 100%); }
+        .text-goodyear-blue { color: #004EA8; }
+        .border-goodyear-blue { border-color: #004EA8; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+    <div id="app" class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 border-r border-slate-200 bg-white flex flex-col flex-shrink-0 transition-all duration-300 overflow-hidden">
+            <div class="h-16 border-b border-slate-200 bg-[#141D42] flex items-center">
+                <img src="{{ url_for('static', filename='goodyearlogo.png') }}" alt="Goodyear Logo" class="w-full h-full object-contain px-3">
+            </div>
+            <nav class="flex-1 overflow-y-auto py-4">
+                <div class="px-6 mb-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">主要菜单</div>
+                <ul class="space-y-1">
+                    <li>
+                        <button id="machineStatusMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                                    <line x1="2" y1="7" x2="22" y2="7"></line>
+                                </svg>
+                                <span class="font-medium">实时机器状态</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="machineStatusSubMenu" class="mt-1 space-y-1">
+                            <li>
+                                <a href="{{ url_for('machine_monitoring.machine_monitoring') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">机器状态监控</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('sensor.sensor_masterdata') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">传感器主数据</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('sensor.sensor_data_view') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">传感器数据查看</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <button id="reMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <path d="M3 3v18h18"></path>
+                                    <path d="M19 9H5"></path>
+                                    <path d="M16 14H5"></path>
+                                    <path d="M12 19H5"></path>
+                                </svg>
+                                <span class="font-medium">RE支柱数据看板</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="reSubMenu" class="mt-1 space-y-1 hidden">
+                        </ul>
+                    </li>
+                    <li>
+                        <button id="redcardMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <path d="M7 4h10"></path>
+                                    <path d="M7 8h10"></path>
+                                    <path d="M7 12h10"></path>
+                                    <path d="M7 16h10"></path>
+                                    <path d="M7 20h10"></path>
+                                </svg>
+                                <span class="font-medium">红卡流程</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="redcardSubMenu" class="mt-1 space-y-1 hidden">
+                            <li>
+                                <a href="{{ url_for('redcard.redcard') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">当前红卡</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('redcard.redcard_history') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">历史红卡</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('redcard.redcard_masterdata') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">红卡流程主数据</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <button id="whywhyMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                    <path d="M12 17h.01"></path>
+                                </svg>
+                                <span class="font-medium">Why-why分析流程</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="whywhySubMenu" class="mt-1 space-y-1 hidden">
+                        </ul>
+                    </li>
+                    <li>
+                        <button id="masterdataMenuToggle" type="button" class="w-full flex items-center justify-between px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div class="flex items-center gap-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                                </svg>
+                                <span class="font-medium">主数据管理</span>
+                            </div>
+                            <svg data-arrow xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-slate-500 transition-transform">
+                                <path d="M9 18l6-6-6-6"></path>
+                            </svg>
+                        </button>
+                        <ul id="masterdataSubMenu" class="mt-1 space-y-1 hidden">
+                            <li>
+                                <a href="{{ url_for('masterdata.masterdata') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">设备主数据</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ url_for('masterdata.mro') }}" class="flex items-center gap-3 pl-14 pr-6 py-2 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                                    <span class="text-sm font-medium">MRO主数据</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('users.users') }}" class="flex items-center gap-3 px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 group-hover:text-goodyear-blue transition-colors">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                            <span class="font-medium">人员管理</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header -->
+            <header class="h-16 border-b border-[#141D42] bg-[#141D42] flex items-center justify-between px-6">
+                <div class="flex items-center gap-4">
+                    <button id="toggleSidebarBtn" class="text-slate-200 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" x2="20" y1="12" y2="12"></line>
+                            <line x1="4" x2="20" y1="6" y2="6"></line>
+                            <line x1="4" x2="20" y1="18" y2="18"></line>
+                        </svg>
+                    </button>
+                    <h1 class="text-xl font-semibold text-white">系统首页</h1>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <button class="flex items-center gap-2 text-slate-200 hover:text-white transition-colors">
+                            <span class="font-medium text-white">{{ user.email }}</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                            </svg>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 hidden">
+                            <a href="#" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">个人资料</a>
+                            <a href="{{ url_for('auth.logout') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Content -->
+            <main class="flex-1 overflow-y-auto p-6 bg-slate-50">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                        <h2 class="text-xl font-semibold text-slate-900 mb-4">欢迎使用 Goodyear RTMC 系统</h2>
+                        <p class="text-slate-600 mb-4">
+                            这是一个用于监控Goodyear轮胎工厂设备运行状态、维修保养和备件管理的系统。
+                            当前版本为第一版，仅包含人员管理和角色管理功能。
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                                <h3 class="font-medium text-slate-900 mb-2">系统功能</h3>
+                                <ul class="list-disc list-inside text-slate-600 space-y-1">
+                                    <li>人员管理：维护用户邮箱、密码和角色</li>
+                                    <li>角色管理：创建角色并设置权限</li>
+                                </ul>
+                            </div>
+                            <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                                <h3 class="font-medium text-slate-900 mb-2">后续功能</h3>
+                                <ul class="list-disc list-inside text-slate-600 space-y-1">
+                                    <li>设备运行状态监控</li>
+                                    <li>维修保养管理</li>
+                                    <li>备件管理</li>
+                                    <li>报警历史及统计</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        // 初始化Lucide图标
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+        
+        // 点击用户名显示下拉菜单
+        const userButton = document.querySelector('button.flex.items-center.gap-2');
+        const dropdownMenu = document.querySelector('.absolute.right-0.mt-2.w-48');
+        
+        if (userButton && dropdownMenu) {
+            userButton.addEventListener('click', function() {
+                dropdownMenu.classList.toggle('hidden');
+            });
+            
+            // 点击其他地方关闭下拉菜单
+            document.addEventListener('click', function(event) {
+                if (!userButton.contains(event.target) && !dropdownMenu.contains(event.target)) {
+                    dropdownMenu.classList.add('hidden');
+                }
+            });
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}" defer></script>
+</body>
+</html>
